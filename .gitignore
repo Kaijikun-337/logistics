@@ -51,3 +51,7 @@ Thumbs.db
 .netlify
 .turbo
 coverage/
+
+
+CONTEXT.md
+CHEATSHEET.md

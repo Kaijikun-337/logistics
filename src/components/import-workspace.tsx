@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { DataWorkbench } from "@/components/data-workbench";
 import {
   Alert,
   ArrowRight,
+  Banknote,
   Bolt,
   Building,
   Check,
@@ -64,6 +66,7 @@ const NAV_ITEMS = [
   { label: "Lanes", icon: Compass, active: false, hint: "Next milestone" },
   { label: "Carriers", icon: Building, active: false, hint: "Next milestone" },
   { label: "Exceptions", icon: Alert, active: false, hint: "Next milestone" },
+  { label: "Proposal", icon: Banknote, active: false, hint: "Packages & pricing", href: "/pricing" },
 ];
 
 type StagedImport = {
@@ -621,14 +624,25 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
           <nav className="space-y-0.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
+              const shell = `flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] ${
+                item.active ? "bg-brand text-white shadow-[0_8px_20px_-16px_rgba(10,53,45,0.9)]" : "text-muted"
+              }`;
+              if (item.href) {
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`${shell} transition hover:bg-brand-soft/60 hover:text-brand`}
+                    title={item.hint}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                    <ArrowRight className="ml-auto h-3.5 w-3.5" />
+                  </Link>
+                );
+              }
               return (
-                <div
-                  key={item.label}
-                  aria-current={item.active ? "page" : undefined}
-                  className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] ${
-                    item.active ? "bg-brand text-white shadow-[0_8px_20px_-16px_rgba(10,53,45,0.9)]" : "text-muted"
-                  }`}
-                >
+                <div key={item.label} aria-current={item.active ? "page" : undefined} className={shell}>
                   <Icon className="h-4 w-4 shrink-0" />
                   <span className={item.active ? "font-medium" : ""}>{item.label}</span>
                   {!item.active ? (
@@ -778,9 +792,15 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
             <RouteMark className="h-4 w-4 text-brand" />
             Waypoint · Excel intake for logistics teams
           </p>
-          <p className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" />
-            Preview before saving · corrections remembered in Postgres
+          <p className="flex flex-wrap items-center gap-3">
+            <span className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" />
+              Preview before saving · corrections remembered
+            </span>
+            <Link href="/pricing" className="inline-flex items-center gap-1 font-medium text-brand transition hover:text-brand-deep">
+              <Banknote className="h-3.5 w-3.5" />
+              Packages &amp; pricing
+            </Link>
           </p>
         </footer>
       </div>
