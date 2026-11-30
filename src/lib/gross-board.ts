@@ -53,7 +53,7 @@ export type GrossBoard = {
   skipped: string[];
   /** Free-text instructions printed on the sheet itself (e.g. "Dont use comments. Use notes."). */
   instructions: string[];
-  /** True when the sheet tells us comments/notes are not archived. */
+  /** True when the sheet states that comments/notes are not archived. */
   commentsCaveat: boolean;
   source: "sheet" | "stored";
 };

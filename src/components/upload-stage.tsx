@@ -128,10 +128,10 @@ export function UploadStage({ onText, onFiles, onSample, onSidewaysSample, onGro
                 </span>
               </div>
               <p className="mt-4 text-lg font-semibold tracking-[-0.01em] text-ink">
-                {dragging ? "Let it go — we'll take it from here" : busy ? "Parsing your file…" : "Drop your Excel file here"}
+                {dragging ? "Let it go — I'll take it from here" : busy ? "Parsing your file…" : "Drop your Excel file here"}
               </p>
               <p className="mt-1 max-w-sm text-[13px] text-muted">
-                Or click to browse. We read the first sheet of a workbook, up to 5,000 rows and 12&nbsp;MB.
+                Or click to browse. I read the first sheet of a workbook, up to 5,000 rows and 12&nbsp;MB.
               </p>
               <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-white transition group-hover:bg-brand-deep">
                 Browse files
@@ -255,13 +255,13 @@ export function UploadStage({ onText, onFiles, onSample, onSidewaysSample, onGro
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Bolt className="h-4 w-4 text-accent" />
-            <p className="text-sm font-semibold text-ink">Fields we recognise out of the box</p>
+            <p className="text-sm font-semibold text-ink">Fields I recognise out of the box</p>
           </div>
           <p className="text-[12px] text-muted">{FIELDS.length} logistics fields · names, values and your corrections</p>
         </div>
         <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
           Don&apos;t see your layout? You don&apos;t need to rename anything before importing — any extra columns are kept
-          as raw data, and anything we guess wrong takes one click to fix.
+          as raw data, and anything I get wrong takes one click to fix.
         </p>
         <div className="mt-4 flex flex-wrap gap-1.5">
           {FIELDS.map((field) => (

@@ -5,7 +5,7 @@ import type { CanonicalField, ColumnMapping, RawRow, SourceKind } from "@/lib/ty
 /**
  * A parsed spreadsheet saved by an operator. Rows are stored as JSONB because
  * every manifest has a different shape — the mapping records how the columns
- * were resolved against our canonical logistics fields.
+ * were resolved against the canonical logistics fields.
  */
 export const importBatches = pgTable("import_batches", {
   id: serial("id").primaryKey(),

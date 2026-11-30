@@ -30,6 +30,7 @@ import {
   TIERS,
   TIER_CARDS_NOTE,
   TIMELINE,
+  TIMELINE_NOTE,
   money,
   paymentSummary,
   type Tier,
@@ -261,9 +262,9 @@ export default function PricingPage() {
           </p>
         </section>
 
-        {/* What we found */}
+        {/* What I found */}
         <section className="mt-8">
-          <h2 className="text-[15px] font-semibold text-ink">What we already found in your sheet</h2>
+          <h2 className="text-[15px] font-semibold text-ink">What I already found in your sheet</h2>
           <p className="mt-1 text-[12px] text-muted">
             Found while testing the parser on your data — these are the first things the dashboard fixes for you.
           </p>
@@ -350,7 +351,7 @@ export default function PricingPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-1">
                       <p className="text-[12px] font-medium text-ink">{phase.label}</p>
-                      <span className="num rounded-full bg-canvas px-1.5 py-0.5 text-[9.5px] text-muted">{phase.weeks}</span>
+                      <span className="num rounded-full bg-canvas px-1.5 py-0.5 text-[9.5px] text-muted">{phase.duration}</span>
                     </div>
                     <p className="mt-0.5 text-[11px] leading-snug text-muted">{phase.detail}</p>
                   </div>
@@ -358,8 +359,7 @@ export default function PricingPage() {
               ))}
             </ol>
             <p className="mt-3 rounded-lg border border-line bg-canvas/50 px-2.5 py-2 text-[10.5px] leading-relaxed text-muted">
-              Dates start once the requirement list and sheet access are confirmed. The live connection appears first, so
-              there is something working for you within two weeks.
+              {TIMELINE_NOTE}
             </p>
           </section>
 
@@ -459,7 +459,7 @@ export default function PricingPage() {
               <ol className="mt-2 space-y-1 text-[11.5px] text-ink-soft">
                 <li>1. Confirm the package and the requirement list.</li>
                 <li>2. Share read access to the Google Sheet — the live connection is built first.</li>
-                <li>3. You see your own data updating within two weeks.</li>
+                <li>3. You see your own data updating within a few working days.</li>
               </ol>
             </div>
             <div className="flex flex-wrap items-center gap-2">

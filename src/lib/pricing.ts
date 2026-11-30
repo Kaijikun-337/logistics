@@ -128,6 +128,7 @@ export const ADDONS = [
   { label: "ELD / telematics integration (automatic miles)", price: "$1,500 – 3,000" },
   { label: "Instant refresh via webhook (instead of 60 s)", price: "$700" },
   { label: "Spreadsheet restructure, new column or new KPI", price: "$75 / hour" },
+  { label: "Source-code buyout (if you ever want to own and run it yourself)", price: "Quoted on request" },
 ];
 
 export const EXCLUSIONS = [
@@ -139,10 +140,25 @@ export const EXCLUSIONS = [
 ];
 
 export const TIMELINE = [
-  { label: "Live Google Sheets connection", detail: "Your sheet updates the dashboard automatically", weeks: "2 weeks" },
-  { label: "Core build", detail: "Dashboard, logins, history, mobile layout", weeks: "4 weeks" },
-  { label: "Polish and handover", detail: "Your feedback round, training, production launch", weeks: "2 weeks" },
+  {
+    label: "Live Google Sheets connection",
+    detail: "Your sheet updates the dashboard automatically — no uploading files",
+    duration: "Days 1–2",
+  },
+  {
+    label: "Core setup",
+    detail: "Dashboard on your data, logins for owner and manager, mobile layout",
+    duration: "Days 3–4",
+  },
+  {
+    label: "Feedback and launch",
+    detail: "Your notes applied, short training, production launch",
+    duration: "Day 5",
+  },
 ];
+
+export const TIMELINE_NOTE =
+  "Most of the dashboard already exists and is running on your data, so the remaining work is the live connection, the logins and your feedback round — roughly five working days once the requirement list and sheet access are confirmed.";
 
 export const SERVICE_INCLUDED = [
   "Hosting, SSL, uptime monitoring and error alerts",
@@ -163,8 +179,14 @@ export const SERVICE_TERMS = [
 ];
 
 export const GUARANTEES = [
-  { title: "Source code is yours", body: "Transferred to you on final payment, with a short handover document. You are never dependent on me." },
-  { title: "Your data stays yours", body: "Export every record to CSV whenever you want. No lock-in, no hostage data." },
+  {
+    title: "A person accountable after launch",
+    body: "I host, monitor and maintain the running system, so there is one named person responsible for it staying online — not a file handed over and forgotten.",
+  },
+  {
+    title: "Your data stays yours",
+    body: "Export every record to CSV whenever you want. Your data is never held hostage, and access is never blocked to settle an invoice.",
+  },
   { title: "60-day bug warranty", body: "If it does not do what the specification says, I fix it free." },
   { title: "Fixed price, fixed scope", body: "The number in this offer does not move unless you ask for more scope." },
 ];
@@ -172,7 +194,7 @@ export const GUARANTEES = [
 export const FINDINGS = [
   {
     title: "A total that does not match its own cells",
-    body: "On the week we tested, the daily rate cells add up to $45,550 while Total $ shows $45,300. Both numbers are on the same row — impossible to spot by eye.",
+    body: "On the week I tested, the daily rate cells add up to $45,550 while Total $ shows $45,300. Both numbers are on the same row — impossible to spot by eye.",
   },
   {
     title: "Statuses hidden inside the Load # row",

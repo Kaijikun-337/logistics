@@ -90,7 +90,7 @@ export function TablePreview({
             Check the shape
           </div>
           <h1 className="mt-4 text-[clamp(1.8rem,3.6vw,2.6rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-ink">
-            Here&apos;s how we read it
+            Here&apos;s how I read it
           </h1>
           <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-ink-soft">
             Nothing is saved yet. Confirm how the rows and columns should be interpreted — this is the only step that
@@ -146,7 +146,7 @@ export function TablePreview({
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
         <div className="min-w-0 space-y-4">
-          {/* What we detected */}
+          {/* What I detected */}
           <div
             className={`rounded-2xl border p-4 ${
               layout === "matrix" ? "border-indigo-200 bg-indigo-50/60" : "border-brand/20 bg-brand-soft/50"
@@ -460,7 +460,7 @@ export function TablePreview({
           <div className="rounded-2xl border border-line bg-canvas-deep/40 p-4">
             <p className="text-[11px] font-semibold tracking-[0.13em] text-muted uppercase">What happens next</p>
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
-              We save this parsed version to your import history{hasExistingBoard ? ", replacing the board on screen" : ""}.
+              I save this parsed version to your import history{hasExistingBoard ? ", replacing the board on screen" : ""}.
               Column meanings are then inferred automatically, and anything you correct is remembered for future files.
             </p>
           </div>

@@ -207,7 +207,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
 
   const stage = useCallback((matrix: string[][], meta: StagedImport["meta"]) => {
     if (matrix.length === 0) {
-      setError("We couldn't find any rows. Copy the cells from Excel including the header row, then try again.");
+      setError("I couldn't find any rows. Copy the cells from Excel including the header row, then try again.");
       return;
     }
     setStaged({ matrix, meta });

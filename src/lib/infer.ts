@@ -233,7 +233,7 @@ export function inferColumns(headers: string[], rows: RawRow[], aliases: AliasMa
     }
   }
 
-  // Profiles let us check header guesses against what is actually in the cells.
+  // Profiles let me check header guesses against what is actually in the cells.
   const profileCache = new Map<string, Profile>();
   const profileFor = (header: string): Profile => {
     const cached = profileCache.get(header);

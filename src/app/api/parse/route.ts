@@ -104,7 +104,7 @@ export async function POST(request: Request) {
     const cleaned = cleanMatrix(matrix);
     if (cleaned.length === 0) {
       return Response.json(
-        { ok: false, error: "We couldn't find any rows in that file. Check that it isn't empty or password protected." },
+        { ok: false, error: "I couldn't find any rows in that file. Check that it isn't empty or password protected." },
         { status: 422 },
       );
     }

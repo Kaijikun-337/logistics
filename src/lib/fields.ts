@@ -399,7 +399,7 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Maps a spreadsheet header to a canonical logistics field, if we recognise it. */
+/** Maps a spreadsheet header to a canonical logistics field, if recognised. */
 export function detectField(header: string): CanonicalField | null {
   const normalized = normalizeText(header);
   if (!normalized) return null;
