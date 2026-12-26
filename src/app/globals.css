@@ -142,3 +142,39 @@
     animation: none;
   }
 }
+
+/* Account and subscription screens */
+.wp{--accent:#12564a;color:#17241f;font-size:14px}
+.wp *{min-width:0}
+.wp .brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:700;letter-spacing:-.04em;color:var(--accent)}
+.wp .brand svg{width:35px;height:35px;background:var(--accent);color:#fff;border-radius:11px;padding:6px}
+.wp h1{font-size:clamp(28px,3.4vw,42px);font-weight:620;line-height:1.14;letter-spacing:-.045em}
+.wp h2{font-size:19px;letter-spacing:-.035em;font-weight:650}
+.wp .sub{color:#586961;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.wp .eyebrow{color:#39715f;font-size:10px;text-transform:uppercase;font-weight:750;letter-spacing:.13em}
+.wp .box{background:white;border-radius:18px;padding:22px;border:1px solid #e0e2da;box-shadow:0 3px 10px #20372504}
+.wp button,.wp .btn{cursor:pointer;font-size:13px;line-height:1.4;font-weight:560;border-radius:10px;padding:10px 14px;color:var(--accent);border:1px solid #d6e0dc;background:white;transition:background .15s}
+.wp button:hover,.wp .btn:hover{background:#eff7f3}
+.wp .primary{background:var(--accent);color:white;border-color:var(--accent)}
+.wp .primary:hover{background:#0a3d33}
+.wp button:disabled{opacity:.55;cursor:wait}
+.wp .danger{color:#a54026}
+.wp label{display:grid;gap:6px;font-size:12px;color:#405149;font-weight:550}
+.wp input,.wp select{background:#fcfdfb;color:#182b23;border:1px solid #d6ded9;border-radius:9px;line-height:1.4;font-size:14px;padding:10px 11px;font-weight:400;width:100%;min-width:0}
+.wp .tag{border-radius:7px;background:#edece8;color:#665f56;font-size:11px;padding:5px 9px;width:fit-content;font-weight:600;white-space:nowrap}
+.wp .active,.wp .Active{color:#165a42;background:#e2f4e9}
+.wp .trial,.wp .Invited{color:#355b97;background:#e9efff}
+.wp .expired,.wp .Expired,.wp .suspended,.wp .Disabled{color:#984522;background:#fff0de}
+.wp .warn,.wp .notice{background:#fff2e7;color:#8c3c1a;padding:14px 16px;border-radius:12px;overflow-wrap:anywhere}
+.wp .notice{background:#e2f3e7;color:#184d38}
+.wp .stat{display:flex;flex-direction:column;justify-content:space-between;gap:7px;border-radius:15px;padding:18px 20px;border:1px solid #e0e2da;background:white}
+.wp .stat:first-child{color:white;background:#124e42;border-color:#124e42}
+.wp .stat b{font-size:clamp(22px,2.6vw,32px);font-weight:600;letter-spacing:-.05em;line-height:1.2;overflow-wrap:anywhere}
+.wp .stat span{opacity:.82;font-size:12px}
+.wp button.row{border-radius:0;border:0;border-top:1px solid #ebeee9;display:grid;align-items:center;grid-template-columns:minmax(0,1.6fr) 1fr .85fr .88fr;gap:12px;padding:16px 18px;width:100%;text-align:left;color:#26352f}
+.wp button.chosen{background:#eff7f3;box-shadow:inset 3px 0 #12564a}
+.wp .line{border-top:1px solid #eceeea;margin-top:16px;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.wp .gridform{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.wp .full{grid-column:1/-1}
+.wp .wrap{overflow-wrap:anywhere}
+@media(max-width:670px){.wp button.row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.wp .box{padding:16px}.wp .stat{padding:14px}.wp .gridform{gap:12px}.wp .brand{font-size:16px}.wp .brand svg{width:29px;height:29px}}

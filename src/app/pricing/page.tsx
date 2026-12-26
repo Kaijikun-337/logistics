@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { requireWorkspace } from "@/lib/access";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import Link from "next/link";
@@ -106,7 +108,7 @@ function TierCard({ tier }: { tier: Tier }) {
       <p className="mt-auto pt-4 text-[10.5px] text-muted">
         Support: {tier.supportIncluded}, then {money(tier.monthly)}/month.
       </p>
-      <a
+      <Link
         href="/#top"
         className={`mt-2 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-medium transition ${
           tier.recommended ? "bg-brand text-white hover:bg-brand-deep" : "border border-line text-ink-soft hover:border-brand/40 hover:text-brand"
@@ -114,13 +116,16 @@ function TierCard({ tier }: { tier: Tier }) {
       >
         See it on your data
         <ArrowRight className="h-3.5 w-3.5" />
-      </a>
+      </Link>
     </div>
   );
 }
 
-export default function PricingPage() {
-  const validUntil = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+export const dynamic = "force-dynamic";
+export default async function PricingPage() {
+  if (process.env.SHOW_LEGACY_PROPOSAL !== "true") notFound();
+  await requireWorkspace();
+
 
   return (
     <div className="min-h-screen">
@@ -153,7 +158,7 @@ export default function PricingPage() {
         <div className="animate-rise">
           <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 py-1 pr-3 pl-1.5 text-[10.5px] font-medium tracking-[0.14em] text-muted uppercase">
             <span className="rounded-full bg-brand px-2 py-0.5 text-[9.5px] font-semibold tracking-[0.12em] text-white">Offer</span>
-            Prepared for your fleet · valid until {validUntil}
+            Prepared for your fleet · archived proposal
           </div>
           <h1 className="mt-4 max-w-3xl text-[clamp(1.9rem,3.8vw,2.8rem)] leading-[1.06] font-semibold tracking-[-0.03em] text-ink">
             Your weekly Gross Board, turned into a dashboard your team opens every morning.
@@ -463,18 +468,18 @@ export default function PricingPage() {
               </ol>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <a
+              <Link
                 href="/#top"
                 className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-brand-deep"
               >
                 <FileSheet className="h-3.5 w-3.5" />
                 Open the live demo
-              </a>
+              </Link>
               <PrintButton label="Save this offer" />
             </div>
           </div>
           <p className="mt-3 text-[10.5px] text-muted">
-            Offer valid until {validUntil}. Prices in USD; the build is billed once and service monthly. Demo data shown
+            Archived offer. Prices in USD; the build is billed once and service monthly. Demo data shown
             in the application is used with your permission and stays on your infrastructure once launched.
           </p>
         </section>

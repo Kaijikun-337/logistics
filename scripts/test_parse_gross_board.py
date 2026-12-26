@@ -114,7 +114,7 @@ def check_messy_workbook(tmp: Path) -> None:
     )
 
     names = set(result.summary["driver_name"])
-    ok(names == {"Brett", "Carlos", "Dwayne", "Maria", "Tyrone"}, "messy: all driver names present")
+    ok(names == {"Demo rollup", "Carlos", "Dwayne", "Maria", "Tyrone"}, "messy: all driver names present")
 
     maria = result.summary[result.summary["driver_name"] == "Maria"].iloc[0]
     ok(str(maria["revenue_check"]).startswith("mismatch"), "messy: hand-edited Total $ flagged")
@@ -128,7 +128,7 @@ def check_messy_workbook(tmp: Path) -> None:
     ok("fleet totals" in warnings, "messy: skipped totals row reported, not silent")
 
     # identity blanks on Mile/Load rows (merged cells) must still resolve
-    brett_miles = result.daily[(result.daily["driver_name"] == "Brett")]["miles"]
+    brett_miles = result.daily[(result.daily["driver_name"] == "Demo rollup")]["miles"]
     ok(brett_miles.notna().sum() == 7, "messy: miles parsed even when identity cells were blank")
 
 
@@ -147,30 +147,30 @@ def check_screenshot_workbook(tmp: Path) -> None:
     ok(any("comments not saved" in text.lower() for text in result.meta["instructions"]),
        "screenshot: banner instruction captured")
     ok(result.meta["comments_caveat"] is True, "screenshot: 'comments not saved in archive' flagged")
-    ok(len(result.meta["rollup_rows"]) == 1 and result.meta["rollup_rows"][0]["name"] == "Brett",
+    ok(len(result.meta["rollup_rows"]) == 1 and result.meta["rollup_rows"][0]["name"] == "Demo rollup",
        "screenshot: totals-only rollup recorded, not counted as a driver")
 
-    dexter = result.summary[result.summary["driver_name"] == "DEXTER SISTRUNK"].iloc[0]
+    dexter = result.summary[result.summary["driver_name"] == "DEMO DRIVER 1"].iloc[0]
     ok(dexter["total_revenue_reported"] == 8200.0, "screenshot: DEXTER Total $ = 8,200")
     ok(dexter["total_miles_reported"] == 2171.0, "screenshot: DEXTER Total Mile = 2,171")
     ok(int(dexter["days_worked"]) == 6, "screenshot: DEXTER worked 6 days (HOME on 16 Oct)")
 
-    sat = result.daily[(result.daily["driver_name"] == "DEXTER SISTRUNK") & (result.daily["date_iso"] == "2026-10-16")].iloc[0]
+    sat = result.daily[(result.daily["driver_name"] == "DEMO DRIVER 1") & (result.daily["date_iso"] == "2026-10-16")].iloc[0]
     ok(sat["status"] == "HOME" and sat["status_source"] == "load", "screenshot: status read from the Load # row")
 
-    sanders = result.daily[result.daily["driver_name"] == "SANDERS ANTHONY"]
+    sanders = result.daily[result.daily["driver_name"] == "DEMO DRIVER 2"]
     ok(set(sanders["status"].dropna()) == {"HOME", "ENROUTE"}, "screenshot: multiple statuses per driver-day set")
 
-    andre = result.summary[result.summary["driver_name"] == "ANDRE JUNIOR VALLON"].iloc[0]
+    andre = result.summary[result.summary["driver_name"] == "DEMO DRIVER 3"].iloc[0]
     ok(andre["manager_comments"] == "-", "screenshot: manager comment '-' preserved")
     ok(andre["daily_revenue_sum"] == 9900.0, "screenshot: ANDRE daily rates reconcile with Total $")
-    andre_rest = result.daily[(result.daily["driver_name"] == "ANDRE JUNIOR VALLON") & (result.daily["date_iso"] == "2026-10-15")].iloc[0]
+    andre_rest = result.daily[(result.daily["driver_name"] == "DEMO DRIVER 3") & (result.daily["date_iso"] == "2026-10-15")].iloc[0]
     ok(andre_rest["status"] == "Wanted to rest", "screenshot: free-text day note kept as status text")
 
-    gonzalez = result.summary[result.summary["driver_name"].str.startswith("GONZALEZ")].iloc[0]
+    gonzalez = result.summary[result.summary["driver_name"].str.startswith("DEMO DRIVER 4")].iloc[0]
     ok(int(gonzalez["days_worked"]) == 1, "screenshot: single-day block parsed")
 
-    lewis = result.daily[result.daily["driver_name"] == "(CD) LEWIS THOMAS"]
+    lewis = result.daily[result.daily["driver_name"] == "DEMO DRIVER 5"]
     ok("OOS" in set(lewis["status"].dropna()), "screenshot: OOS day detected")
     ok(lewis[lewis["date_iso"] == "2026-10-13"]["status"].iloc[0] == "WAITED FOR CO-DRIVER",
        "screenshot: long note status preserved")

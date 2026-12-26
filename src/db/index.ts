@@ -18,9 +18,8 @@ const globalForDb = globalThis as typeof globalThis & {
 
 let cached: ReturnType<typeof drizzle> | null = null;
 
-export function getDb(): ReturnType<typeof drizzle> | null {
-  if (!databaseUrl) return null;
-  if (cached) return cached;
+export function poolForWorkspace() {
+  if (!databaseUrl) throw new Error("Database required");
 
   const pool =
     globalForDb.__arenaNextJsPostgresqlPool ??
@@ -29,9 +28,13 @@ export function getDb(): ReturnType<typeof drizzle> | null {
       max: 5,
     });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.__arenaNextJsPostgresqlPool = pool;
-  }
+  globalForDb.__arenaNextJsPostgresqlPool = pool;
+  return pool;
+}
+export function getDb(): ReturnType<typeof drizzle> | null {
+  if (!databaseUrl) return null;
+  if (cached) return cached;
+  const pool = poolForWorkspace();
 
   cached = globalForDb.__arenaNextJsPostgresqlDb ?? drizzle(pool);
   if (process.env.NODE_ENV !== "production") {

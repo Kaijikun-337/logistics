@@ -211,9 +211,9 @@ function findLayout(matrix: string[][]): {
   if (headerRow < 0 || bestScore < 4) return null;
 
   const header = matrix[headerRow] ?? [];
-  const find = (predicate: (value: string) => boolean, start = 0): number | null => {
+  const find = (predicate: (value: string, raw: string) => boolean, start = 0): number | null => {
     for (let column = start; column < header.length; column += 1) {
-      if (predicate(normalizeText(header[column] ?? ""))) return column;
+      if (predicate(normalizeText(header[column] ?? ""), header[column] ?? "")) return column;
     }
     return null;
   };
@@ -233,11 +233,11 @@ function findLayout(matrix: string[][]): {
   }
   if (subtypeColumn === null) return null;
 
-  const revenueColumn = find((value) => value.includes("total") && (value.includes("$") || value.includes("revenue")));
+  const revenueColumn = find((value, raw) => /\btotal\b/.test(value) && (raw.includes("$") || /\b(revenue|gross|usd)\b/.test(value)));
   const milesColumn = find((value) => value.startsWith("total") && value.includes("mile"));
   const rpmColumn = find((value) => value.includes("per mile") || value === "rpm" || value === "cpm");
   const commentsColumn = find((value) => value.includes("comment") || value.includes("note") || value.includes("remark"));
-  const indexColumn = find((value) => value === "driver index" || value === "driver id" || value === "#" || value === "id");
+  const indexColumn = find((value, raw) => value === "driver index" || value === "driver id" || raw.trim() === "#" || value === "id");
   const truckColumn = find((value) => value.includes("truck") || value === "unit");
 
   // Dates: header cells that read as dates, between the subtype column and the totals.
@@ -325,7 +325,7 @@ export function parseGrossBoard(matrix: string[][], meta: { fileName: string; sh
       skipped.push(`Row ${r + 1}: fleet totals`);
       continue;
     }
-    // Named rollup (totals only) — e.g. "Brett" under the fleet totals.
+    // Named rollup (totals only) under the fleet totals.
     if (!subtype && name && !hasDaily && hasTotals) {
       skipped.push(`Row ${r + 1}: totals-only rollup “${name}”`);
       continue;
@@ -448,6 +448,9 @@ export function parseGrossBoard(matrix: string[][], meta: { fileName: string; sh
 
   const fleetRevenue = drivers.reduce((sum, driver) => sum + (driver.reportedRevenue ?? driver.revenue), 0);
   const fleetMiles = drivers.reduce((sum, driver) => sum + (driver.reportedMiles ?? driver.miles), 0);
+  if (fleetReported?.revenue != null && Math.abs(fleetRevenue - fleetReported.revenue) >= 0.02) {
+    warnings.push(`Driver totals add up to $${fleetRevenue.toFixed(2)} but the fleet row says $${fleetReported.revenue.toFixed(2)}.`);
+  }
   const isoDates = dates.map((date) => date.iso).filter((value): value is string => Boolean(value)).sort();
 
   return {
@@ -477,12 +480,12 @@ export function parseGrossBoard(matrix: string[][], meta: { fileName: string; sh
 export function grossBoardToRecords(board: GrossBoard): { headers: string[]; rows: Record<string, string>[] } {
   const headers = [
     "Driver Index", "Driver Name", "Truck #", "Date", "Status", "Rate", "Miles", "Load #",
-    "Total $", "Total Mile", "Per Mile", "Manager's Comments", "Days Worked",
+    "Total $", "Total Mile", "Per Mile", "Manager's Comments", "Days Worked", "Fleet Total USD", "Fleet Miles", "Fleet RPM",
   ];
   const rows: Record<string, string>[] = [];
   for (const driver of board.drivers) {
     for (const day of driver.days) {
-      if (day.rate === null && day.miles === null && !day.status && !day.load) continue;
+      // Preserve blank dates and drivers so history represents the same week.
       rows.push({
         "Driver Index": driver.index === null ? "" : String(driver.index),
         "Driver Name": driver.name,
@@ -497,6 +500,9 @@ export function grossBoardToRecords(board: GrossBoard): { headers: string[]; row
         "Per Mile": driver.reportedRpm === null ? "" : String(driver.reportedRpm),
         "Manager's Comments": driver.comments ?? "",
         "Days Worked": String(driver.daysWorked),
+        "Fleet Total USD": String(board.fleetReported?.revenue ?? ""),
+        "Fleet Miles": String(board.fleetReported?.miles ?? ""),
+        "Fleet RPM": String(board.fleetReported?.rpm ?? ""),
       });
     }
   }
@@ -509,6 +515,7 @@ export function grossBoardFromRecords(
   meta: { fileName: string; sheetName?: string },
 ): GrossBoard | null {
   if (!headers.includes("Driver Name") || !headers.includes("Date")) return null;
+  const reported = { revenue: toNumber(rows[0]?.["Fleet Total USD"]), miles: toNumber(rows[0]?.["Fleet Miles"]), rpm: toNumber(rows[0]?.["Fleet RPM"]) };
   const dateKeys = [...new Set(rows.map((row) => row.Date).filter(Boolean))].sort();
   const dates: GrossDay[] = dateKeys.map((iso) => ({
     label: iso,
@@ -526,7 +533,7 @@ export function grossBoardFromRecords(
   const groups = new Map<string, GrossDriver>();
   for (const row of rows) {
     const name = row["Driver Name"] || "Driver";
-    const key = `${row["Driver Index"] ?? ""}|${name}`;
+    const key = JSON.stringify([row["Driver Index"], name, row["Truck #"]]);
     let driver = groups.get(key);
     if (!driver) {
       driver = {
@@ -571,6 +578,7 @@ export function grossBoardFromRecords(
       statusDays: driver.days.filter((day) => Boolean(day.status)).length,
       rpm: miles > 0 ? revenue / miles : null,
       grossPerDay: driver.daysWorked > 0 ? revenue / driver.daysWorked : null,
+      mismatch: driver.reportedRevenue === null ? null : revenue - driver.reportedRevenue,
       revenueCheck:
         driver.reportedRevenue === null ? ("unknown" as const) : Math.abs(revenue - driver.reportedRevenue) < 0.02 ? ("ok" as const) : ("mismatch" as const),
     };
@@ -590,8 +598,13 @@ export function grossBoardFromRecords(
     fleetRevenue,
     fleetMiles,
     fleetRpm: fleetMiles > 0 ? fleetRevenue / fleetMiles : null,
-    fleetReported: null,
-    warnings: ["Reopened from saved history — driver-day records restored."],
+    fleetReported: Object.values(reported).some((n) => n !== null) ? reported : null,
+    warnings: [
+      ...drivers.filter((driver) => driver.revenueCheck === "mismatch")
+        .map((driver) => `${driver.name}: daily rates add up to ${driver.revenue.toFixed(2)} but Total $ says ${driver.reportedRevenue?.toFixed(2)}.`),
+      ...(reported.revenue !== null && Math.abs(fleetRevenue - reported.revenue) >= 0.02
+        ? [`Driver totals add up to $${fleetRevenue.toFixed(2)} but the fleet row says $${reported.revenue.toFixed(2)}.`] : []),
+    ],
     skipped: [],
     instructions: [],
     commentsCaveat: false,

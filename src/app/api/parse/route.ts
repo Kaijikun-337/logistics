@@ -1,3 +1,4 @@
+import { reject } from "@/lib/access";
 import * as XLSX from "xlsx";
 
 import { cleanMatrix } from "@/lib/grid";
@@ -36,6 +37,11 @@ function trimMatrix(matrix: string[][]): string[][] {
 }
 
 export async function POST(request: Request) {
+  const denied = await reject(request);
+  if (denied) return denied;
+  if (Number(request.headers.get("content-length")) > MAX_FILE_BYTES + 65536) {
+    return Response.json({ ok: false, error: "Upload exceeds 12 MB." }, { status: 413 });
+  }
   let form: FormData;
   try {
     form = await request.formData();
@@ -71,6 +77,10 @@ export async function POST(request: Request) {
       const requested = form.get("sheet");
       sheetName = typeof requested === "string" && sheetNames.includes(requested) ? requested : sheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
+      const range = XLSX.utils.decode_range(worksheet["!ref"] ?? "A1");
+      if (range.e.r >= MAX_ROWS + 20 || range.e.c >= MAX_COLUMNS) {
+        return Response.json({ ok: false, error: "Sheet is too large. Trim to 5,000 rows and 120 columns." }, { status: 413 });
+      }
       const raw = XLSX.utils.sheet_to_json<unknown[]>(worksheet, {
         header: 1,
         raw: true,
@@ -82,26 +92,13 @@ export async function POST(request: Request) {
       const text = stripBom(await file.text());
       matrix = parseDelimited(text, detectDelimiter(text));
     } else {
-      try {
-        const buffer = Buffer.from(await file.arrayBuffer());
-        const workbook = XLSX.read(buffer, { type: "buffer", cellDates: true });
-        if (workbook.SheetNames.length === 0) throw new Error("no sheets");
-        sheetNames = workbook.SheetNames;
-        sheetName = sheetNames[0];
-        const raw = XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[sheetName], {
-          header: 1,
-          raw: true,
-          defval: "",
-          blankrows: false,
-        });
-        matrix = raw.map((row) => (Array.isArray(row) ? row.map(cellToString) : []));
-      } catch {
-        const text = stripBom(await file.text());
-        matrix = parseDelimited(text, detectDelimiter(text));
-      }
+      return Response.json({ ok: false, error: "Unsupported file type. Choose Excel, ODS, CSV, TSV or TXT." }, { status: 415 });
     }
 
     const cleaned = cleanMatrix(matrix);
+    if (cleaned.length > MAX_ROWS + 20 || cleaned.some(row => row.length > MAX_COLUMNS)) {
+      return Response.json({ ok: false, error: "Trim to 5,000 rows and 120 columns." }, { status: 413 });
+    }
     if (cleaned.length === 0) {
       return Response.json(
         { ok: false, error: "I couldn't find any rows in that file. Check that it isn't empty or password protected." },
@@ -132,8 +129,8 @@ export async function POST(request: Request) {
         rowLabelFields: analysis.rowLabelFields,
       },
     });
-  } catch (error) {
-    console.error("Failed to parse upload", error);
+  } catch {
+    console.error("Failed to parse upload");
     return Response.json(
       { ok: false, error: "That file could not be parsed. Try exporting it as CSV or .xlsx and re-import." },
       { status: 422 },

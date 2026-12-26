@@ -1,4 +1,5 @@
 "use client";
+import { useWorkspaceFetch } from "@/lib/workspace-fetch";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -23,6 +24,7 @@ import { grossBoardFromRecords, statusTone, type GrossBoard, type GrossDriver } 
 import type { Layout } from "@/lib/types";
 
 type Props = {
+  company?: string;
   board: GrossBoard;
   layout: Layout;
   onLayoutChange: (layout: Layout) => void;
@@ -118,13 +120,16 @@ function Kpi({
   );
 }
 
-export function GrossBoardDashboard({ board, layout, onLayoutChange, currentBatchId }: Props) {
+export function GrossBoardDashboard({ board, layout, onLayoutChange, currentBatchId, company }: Props) {
+  const workspaceFetch = useWorkspaceFetch(company);
   const [tab, setTab] = useState<Tab>("leaderboard");
   const [sort, setSort] = useState<SortKey>("gross");
   const [priorOptions, setPriorOptions] = useState<BatchOption[]>([]);
   const [priorId, setPriorId] = useState<number | null>(null);
-  const [prior, setPrior] = useState<GrossBoard | null>(null);
-  const [priorLoading, setPriorLoading] = useState(false);
+  const [comparison, setComparison] = useState<{ id: number; board: GrossBoard | null } | null>(null);
+  const selected = priorId === currentBatchId ? null : priorId;
+  const prior = comparison?.id === selected ? comparison.board : null;
+  const priorLoading = selected !== null && comparison?.id !== selected;
   const [detail, setDetail] = useState<GrossDriver | null>(null);
 
   // Other saved Gross Boards, so a week can be compared with the week before.
@@ -132,7 +137,7 @@ export function GrossBoardDashboard({ board, layout, onLayoutChange, currentBatc
     let cancelled = false;
     (async () => {
       try {
-        const response = await fetch("/api/imports", { cache: "no-store" });
+        const response = await workspaceFetch("/api/imports", { cache: "no-store" });
         const data = (await response.json()) as { ok: boolean; history?: (BatchOption & { layout: string })[] };
         if (cancelled || !data.ok || !Array.isArray(data.history)) return;
         setPriorOptions(
@@ -145,38 +150,29 @@ export function GrossBoardDashboard({ board, layout, onLayoutChange, currentBatc
     return () => {
       cancelled = true;
     };
-  }, [currentBatchId]);
+  }, [currentBatchId, workspaceFetch]);
 
   useEffect(() => {
-    if (priorId === null || priorId === currentBatchId) {
-      setPrior(null);
-      return;
-    }
+    if (selected === null) return;
     let cancelled = false;
-    setPriorLoading(true);
     (async () => {
+      let board: GrossBoard | null = null;
       try {
-        const response = await fetch(`/api/imports/${priorId}`, { cache: "no-store" });
-        const data = (await response.json()) as {
-          ok: boolean;
-          batch?: { fileName: string; sheetName: string | null; headers: string[]; rows: Record<string, string>[] };
-        };
-        if (cancelled || !data.ok || !data.batch) return;
-        const rebuilt = grossBoardFromRecords(data.batch.headers, data.batch.rows, {
-          fileName: data.batch.fileName,
-          sheetName: data.batch.sheetName ?? undefined,
-        });
-        if (!cancelled) setPrior(rebuilt);
+        const response = await workspaceFetch(`/api/imports/${selected}`, { cache: "no-store" });
+        const data = await response.json();
+        if (data.ok && data.batch) {
+          board = grossBoardFromRecords(data.batch.headers, data.batch.rows, data.batch);
+        }
       } catch {
-        if (!cancelled) setPrior(null);
+        // Comparison is optional.
       } finally {
-        if (!cancelled) setPriorLoading(false);
+        if (!cancelled) setComparison({ id: selected, board });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [priorId, currentBatchId]);
+  }, [selected, workspaceFetch]);
 
   const deltas = useMemo(() => {
     const map = new Map<string, DriverDelta>();
@@ -253,7 +249,7 @@ export function GrossBoardDashboard({ board, layout, onLayoutChange, currentBatc
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-lg font-semibold tracking-[-0.01em] text-ink">Gross board · week 42</h1>
+            <h1 className="truncate text-lg font-semibold tracking-[-0.01em] text-ink">Gross board · {board.fileName}</h1>
             <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted uppercase">
               {board.source === "stored" ? "saved import" : "parsed sheet"}
             </span>
@@ -414,7 +410,7 @@ export function GrossBoardDashboard({ board, layout, onLayoutChange, currentBatc
       {board.warnings.length > 0 ? (
         <details className="group mt-3 rounded-xl border border-amber-200/70 bg-amber-50/70 px-3.5 py-2.5 text-[11.5px] text-amber-900">
           <summary className="flex cursor-pointer list-none items-center gap-2 font-medium">
-            {board.warnings.length} reconciliation note{board.warnings.length === 1 ? "" : "s"} — the daily grid doesn&apos;t match the sheet totals
+            {board.warnings.length} reconciliation note{board.warnings.length === 1 ? "" : "s"} · Fleet totals use the reported amounts when available
           </summary>
           <ul className="mt-2 space-y-1">
             {board.warnings.map((warning) => (

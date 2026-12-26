@@ -1,4 +1,5 @@
 "use client";
+import { useWorkspaceFetch } from "@/lib/workspace-fetch";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -7,7 +8,6 @@ import { DataWorkbench } from "@/components/data-workbench";
 import {
   Alert,
   ArrowRight,
-  Banknote,
   Bolt,
   Building,
   Check,
@@ -56,7 +56,7 @@ import type {
   SourceKind,
 } from "@/lib/types";
 
-type Props = { initialHistory: BatchSummary[]; initialAliases: AliasMap; demoMode: boolean };
+type Props = { member:import("@/lib/teams").Workspace|null; initialHistory: BatchSummary[]; initialAliases: AliasMap; demoMode: boolean };
 type SaveState = "idle" | "saving" | "saved" | "error" | "demo";
 type Toast = { tone: "ok" | "error"; message: string };
 
@@ -66,7 +66,7 @@ const NAV_ITEMS = [
   { label: "Lanes", icon: Compass, active: false, hint: "Next milestone" },
   { label: "Carriers", icon: Building, active: false, hint: "Next milestone" },
   { label: "Exceptions", icon: Alert, active: false, hint: "Next milestone" },
-  { label: "Proposal", icon: Banknote, active: false, hint: "Packages & pricing", href: "/pricing" },
+  { label: "Live fleet", icon: Truck, active: false, hint: "Telegram Live Location", href: "/fleet" },
 ];
 
 type StagedImport = {
@@ -76,7 +76,8 @@ type StagedImport = {
 
 const DEFAULT_OPTIONS: SheetOptions = { orientation: "auto", headerRow: "auto" };
 
-export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Props) {
+export function ImportWorkspace({ initialHistory, initialAliases, demoMode, member }: Props) {
+  const workspaceFetch = useWorkspaceFetch(member?.company);
   const [sheet, setSheet] = useState<ParsedSheet | null>(null);
   const [overrides, setOverrides] = useState<Partial<Record<string, CanonicalField | "">>>({});
   const [aliases, setAliases] = useState<AliasMap>(initialAliases);
@@ -126,7 +127,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
       const base = inference.meta[header] ?? { field: "", source: "none" as const, confidence: 0, reason: "" };
       if (manual !== undefined) {
         meta[header] = manual
-          ? { field: manual, source: "manual", confidence: 1, reason: "set by you — Waypoint will remember this column name" }
+          ? { field: manual, source: "manual", confidence: 1, reason: "set by you" }
           : { field: "", source: "manual", confidence: 1, reason: "left unmapped by you" };
       } else {
         meta[header] = { ...base, field: mapping[header] ?? "" };
@@ -143,19 +144,19 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
 
   const refreshHistory = useCallback(async () => {
     try {
-      const response = await fetch("/api/imports", { cache: "no-store" });
+      const response = await workspaceFetch("/api/imports", { cache: "no-store" });
       const data = (await response.json()) as { ok: boolean; history?: BatchSummary[] };
       if (data.ok && Array.isArray(data.history)) setHistory(data.history);
     } catch {
       /* history is a nice-to-have; keep the current list */
     }
-  }, []);
+  }, [workspaceFetch]);
 
   const persist = useCallback(
     async (target: ParsedSheet, layoutOverride?: Layout) => {
       setSaveState("saving");
       try {
-        const response = await fetch("/api/imports", {
+        const response = await workspaceFetch("/api/imports", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -188,7 +189,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
         });
       }
     },
-    [refreshHistory, aliases],
+    [refreshHistory, aliases, workspaceFetch],
   );
 
   const applySheet = useCallback(
@@ -315,7 +316,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
       try {
         const form = new FormData();
         form.append("file", file);
-        const response = await fetch("/api/parse", { method: "POST", body: form });
+        const response = await workspaceFetch("/api/parse", { method: "POST", body: form });
         const data = (await response.json()) as {
           ok: boolean;
           matrix?: string[][];
@@ -338,7 +339,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
         setBusy(false);
       }
     },
-    [stage],
+    [stage, workspaceFetch],
   );
 
   const loadSidewaysSample = useCallback(() => {
@@ -372,7 +373,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
   const openBatch = useCallback(async (id: number) => {
     setLoadingBatch(id);
     try {
-      const response = await fetch(`/api/imports/${id}`, { cache: "no-store" });
+      const response = await workspaceFetch(`/api/imports/${id}`, { cache: "no-store" });
       const data = (await response.json()) as { ok: boolean; batch?: Batch; error?: string };
       if (!response.ok || !data.ok || !data.batch) throw new Error(data.error ?? "Could not open that import.");
       const batch = data.batch;
@@ -400,7 +401,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
         id: batch.id,
         fileName: batch.fileName,
         source: batch.source,
-        layout: batch.layout === "matrix" ? "matrix" : "records",
+        layout: batch.layout,
         sheetName: batch.sheetName,
         rowCount: batch.rowCount,
         columnCount: batch.columnCount,
@@ -415,12 +416,12 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
     } finally {
       setLoadingBatch(null);
     }
-  }, []);
+  }, [workspaceFetch]);
 
   const deleteBatch = useCallback(
     async (id: number) => {
       try {
-        const response = await fetch(`/api/imports/${id}`, { method: "DELETE" });
+        const response = await workspaceFetch(`/api/imports/${id}`, { method: "DELETE" });
         if (!response.ok) throw new Error("Delete failed");
         setHistory((current) => current.filter((batch) => batch.id !== id));
         if (savedBatch?.id === id) {
@@ -432,7 +433,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
         setToast({ tone: "error", message: "Could not delete that import." });
       }
     },
-    [savedBatch],
+    [savedBatch, workspaceFetch],
   );
 
   const updateMapping = useCallback(
@@ -448,15 +449,21 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
         return next;
       });
 
+      if (member?.role==="Dispatcher") {
+        setToast({tone:"ok",message:"Applied to the open sheet only. Managers can save team mappings."});
+        return;
+      }
+      const failed = () => setToast({ tone: "error", message: "Shared mapping was not saved. Reload to see the latest settings." });
+      const verify = (response: Response) => { if (!response.ok && !demoMode) failed(); };
       const key = normalizeText(header);
       if (field) {
         setAliases((current) => ({ ...current, [key]: field }));
         setToast({ tone: "ok", message: `Got it — “${header}” will map to ${field} in future imports.` });
-        void fetch("/api/aliases", {
+        void workspaceFetch("/api/aliases", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ header, field }),
-        }).catch(() => undefined);
+        }).then(verify).catch(failed);
       } else if (aliases[key]) {
         setAliases((current) => {
           const next = { ...current };
@@ -464,10 +471,10 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
           return next;
         });
         setToast({ tone: "ok", message: `Forgot the saved meaning of “${header}”.` });
-        void fetch(`/api/aliases?header=${encodeURIComponent(header)}`, { method: "DELETE" }).catch(() => undefined);
+        void workspaceFetch(`/api/aliases?header=${encodeURIComponent(header)}`, { method: "DELETE" }).then(verify).catch(failed);
       }
     },
-    [mapping, sheet, aliases],
+    [mapping, sheet, aliases, member, workspaceFetch, demoMode],
   );
 
   const resetMapping = useCallback(() => {
@@ -587,7 +594,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
                 <span>{formatTimestamp(batch.createdAt)}</span>
               </p>
             </button>
-            {loadingBatch === batch.id ? (
+            {member?.role === "Dispatcher" ? null : loadingBatch === batch.id ? (
               <span className="mt-1 h-3 w-3 shrink-0 animate-spin rounded-full border border-line-strong border-t-brand" />
             ) : (
               <button
@@ -622,7 +629,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
         <div className="px-3">
           <p className="px-2 pb-1.5 text-[10px] font-semibold tracking-[0.16em] text-muted uppercase">Workspace</p>
           <nav className="space-y-0.5">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.filter(item => !(member?.plan==="Essential" && item.href==="/fleet")).map((item) => {
               const Icon = item.icon;
               const shell = `flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[12.5px] ${
                 item.active ? "bg-brand text-white shadow-[0_8px_20px_-16px_rgba(10,53,45,0.9)]" : "text-muted"
@@ -674,7 +681,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
             </div>
             <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
               Preview, orientation, mapping and export are live. Anything the parser gets wrong takes one click to
-              correct — and it&apos;s remembered.
+              correct. Owners and Managers can save shared mappings.
             </p>
             <div className="mt-2 flex items-center gap-1.5 text-[10px] text-muted">
               <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-1.5 py-0.5">
@@ -701,6 +708,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {member?.plan!=="Essential" && <Link href="/fleet" className="text-xs font-semibold text-brand">Fleet</Link>}
             <button
               type="button"
               onClick={() => setMobileHistory(true)}
@@ -723,6 +731,10 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
           </div>
         </header>
 
+        {member && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-6 py-3 text-sm">
+        <span className="font-semibold text-brand">{member.name} · {member.role}</span>
+        <div className="flex items-center gap-4"><Link href="/team" className="font-medium text-brand">{member.role==="Owner"?"Manage team":"Account"}</Link>
+        <form method="post" action="/api/session"><button name="logout" value="1" className="cursor-pointer text-ink-soft">Sign out</button></form></div></div>}
         {demoMode ? (
           <div className="border-b border-amber-200 bg-amber-50/80">
             <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 text-[11.5px] text-amber-900 sm:px-6 lg:px-8">
@@ -752,6 +764,7 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
             />
           ) : grossBoard && layout === "grossboard" ? (
             <GrossBoardDashboard
+              company={member?.company}
               board={grossBoard}
               layout={layout}
               onLayoutChange={setLayout}
@@ -792,15 +805,16 @@ export function ImportWorkspace({ initialHistory, initialAliases, demoMode }: Pr
             <RouteMark className="h-4 w-4 text-brand" />
             Waypoint · Excel intake for logistics teams
           </p>
+
           <p className="flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" />
-              Preview before saving · corrections remembered
+              Preview before saving · check mappings
             </span>
-            <Link href="/pricing" className="inline-flex items-center gap-1 font-medium text-brand transition hover:text-brand-deep">
-              <Banknote className="h-3.5 w-3.5" />
-              Packages &amp; pricing
-            </Link>
+            {member?.plan!=="Essential" && <Link href="/fleet" className="inline-flex items-center gap-1 font-medium text-brand transition hover:text-brand-deep">
+              <Truck className="h-3.5 w-3.5" />
+              Live fleet
+            </Link>}
           </p>
         </footer>
       </div>

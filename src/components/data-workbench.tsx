@@ -234,13 +234,13 @@ export function DataWorkbench({
   const [mappingOpen, setMappingOpen] = useState(false);
   const [hideInferred, setHideInferred] = useState(false);
 
-  useEffect(() => {
+  const [lastSheet, setLastSheet] = useState(sheet);
+  if (lastSheet !== sheet) {
+    setLastSheet(sheet);
     setPage(0);
-  }, [query, statusFilter, sortHeader, sortDir, pageSize, sheet]);
-
-  useEffect(() => {
+    setDetailIndex(null);
     setHideInferred(false);
-  }, [sheet]);
+  }
 
   const inferredCount = sheet.headers.filter((header) => mappingMeta[header]?.source === "values").length;
   const learnedCount = sheet.headers.filter((header) => mappingMeta[header]?.source === "learned").length;
@@ -343,6 +343,7 @@ export function DataWorkbench({
   }, [detailIndex, goNext, goPrev]);
 
   const toggleSort = (header: string) => {
+    setPage(0);
     if (sortHeader === header) {
       if (sortDir === "asc") setSortDir("desc");
       else {
@@ -700,7 +701,7 @@ export function DataWorkbench({
               <button
                 key={bucket.key}
                 type="button"
-                onClick={() => setStatusFilter((current) => (current === bucket.key ? "all" : bucket.key))}
+                onClick={() => { setPage(0); setStatusFilter((current) => (current === bucket.key ? "all" : bucket.key)); }}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[11.5px] transition ${
                   statusFilter === bucket.key ? "border-ink/20 bg-canvas" : "border-transparent hover:bg-canvas/70"
                 }`}
@@ -725,14 +726,14 @@ export function DataWorkbench({
               <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
               <input
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => { setPage(0); setQuery(event.target.value); }}
                 placeholder="Search any cell, customer, ID…"
                 className="w-full rounded-full border border-line bg-canvas/60 py-1.5 pr-8 pl-8 text-[12.5px] text-ink outline-none transition placeholder:text-muted/70 focus:border-brand/40 focus:bg-surface"
               />
               {query ? (
                 <button
                   type="button"
-                  onClick={() => setQuery("")}
+                  onClick={() => { setPage(0); setQuery(""); }}
                   className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted transition hover:text-ink"
                   aria-label="Clear search"
                 >
@@ -820,6 +821,7 @@ export function DataWorkbench({
                         <button
                           type="button"
                           onClick={() => {
+                            setPage(0);
                             setQuery("");
                             setStatusFilter("all");
                           }}
@@ -849,7 +851,7 @@ export function DataWorkbench({
                 Rows
                 <select
                   value={pageSize}
-                  onChange={(event) => setPageSize(Number(event.target.value))}
+                  onChange={(event) => { setPage(0); setPageSize(Number(event.target.value)); }}
                   className="rounded-md border border-line bg-surface px-1.5 py-1 text-[11px] text-ink-soft outline-none"
                 >
                   {PAGE_SIZES.map((size) => (

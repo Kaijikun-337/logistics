@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { Alert, ArrowRight, Check, Compass, FileSheet, Grid, Layers, Sliders, Table as TableIcon, X } from "@/components/icons";
 import { LayoutSwitch, MatrixView } from "@/components/matrix-view";
@@ -44,20 +44,7 @@ export function TablePreview({
 }: Props) {
   const built = useMemo(() => buildSheet(matrix, meta, options), [matrix, meta, options]);
   const inspection = useMemo(() => inspectionFromGrid(matrix), [matrix]);
-  const [headerChoice, setHeaderChoice] = useState<string>(
-    options.headerRow === null ? "none" : options.headerRow === "auto" || options.headerRow === undefined ? "auto" : String(options.headerRow),
-  );
-
-  useEffect(() => {
-    setHeaderChoice(
-      options.headerRow === null
-        ? "none"
-        : options.headerRow === "auto" || options.headerRow === undefined
-          ? "auto"
-          : String(options.headerRow),
-    );
-  }, [matrix, options.headerRow]);
-
+  const headerChoice = options.headerRow === null ? "none" : String(options.headerRow ?? "auto");
   const analysis = built.analysis;
   const orientation = built.orientation;
   const isTransposed = orientation === "cols";
@@ -72,7 +59,6 @@ export function TablePreview({
   const empty = built.sheet.rows.length === 0;
 
   const applyHeaderChoice = (choice: string) => {
-    setHeaderChoice(choice);
     onOptionsChange({
       ...options,
       headerRow: choice === "none" ? null : choice === "auto" ? "auto" : Number(choice),

@@ -44,7 +44,7 @@ HEADER = [
 DRIVERS = [
     {
         "index": 1,
-        "name": "Brett",
+        "name": "Demo rollup",
         "truck": "T-12",
         "rate": [5200, 5600, 4800, 6100, 5900, 6200, 7025],
         "miles": [1180, 1240, 1105, 1320, 1280, 1330, 1515],
@@ -231,38 +231,38 @@ SCREENSHOT_HEADER = [
 # "—" means the cell is empty; statuses appear in whichever sub-row the board used.
 SCREENSHOT_BLOCKS = [
     {
-        "index": 1, "name": "DEXTER SISTRUNK", "truck": "# 105829",
+        "index": 1, "name": "DEMO DRIVER 1", "truck": "# D101",
         "rate": ["$1,600", "$1,800", "$1,350", "$950", "—", "$1,300", "$1,200"],
         "mile": [427, 450, 228, 329, "—", 395, 342],
-        "load": ["1762990", "0247304", "9821299", "9490029", "HOME", "0248466", "0248482"],
+        "load": ["0000010", "0000011", "0000012", "0000013", "HOME", "0000014", "0000015"],
         "total": "$8,200", "miles": "2,171", "rpm": "$3.78", "comments": None,
     },
     {
-        "index": 2, "name": "SANDERS ANTHONY", "truck": "# 4260",
+        "index": 2, "name": "DEMO DRIVER 2", "truck": "# D102",
         "rate": ["—", "$3,750", "—", "$2,400", "—", "$4,350", "—"],
         "mile": ["—", 1077, "—", 814, "—", 1709, "—"],
-        "load": ["HOME", "1160719", "ENROUTE", "11308", "69576974", "—", "ENROUTE"],
+        "load": ["HOME", "0000016", "ENROUTE", "0000017", "0000018", "—", "ENROUTE"],
         "total": "$10,500", "miles": "3,600", "rpm": "$2.92", "comments": None,
     },
     {
-        "index": 3, "name": "ANDRE JUNIOR VALLON", "truck": "# 9908",
+        "index": 3, "name": "DEMO DRIVER 3", "truck": "# D103",
         "rate": ["ENROUTE", "$1,800", "$2,600", "Wanted to rest", 5500, "—", "—"],
         "mile": ["—", 697, 1180, 2083, "—", "—", "—"],
-        "load": ["—", "LD73674", "9782283", "1756346", "—", "—", "ENROUTE"],
+        "load": ["—", "0000019", "0000020", "0000021", "—", "—", "ENROUTE"],
         "total": "$9,900", "miles": "3,960", "rpm": "$2.50", "comments": "-",
     },
     {
-        "index": 4, "name": "GONZALEZ BRYANT & RODRIGUEZ TAMARA", "truck": "# 102",
+        "index": 4, "name": "DEMO DRIVER 4", "truck": "# D104",
         "rate": ["$4,500", "—", "—", "—", "—", "—", "—"],
         "mile": [1235, "—", "—", "—", "—", "—", "—"],
-        "load": ["830523", "ENROUTE", "HOME", "—", "—", "—", "—"],
+        "load": ["0000022", "ENROUTE", "HOME", "—", "—", "—", "—"],
         "total": "$4,500", "miles": "1,235", "rpm": "$3.64", "comments": None,
     },
     {
-        "index": 5, "name": "(CD) LEWIS THOMAS", "truck": "# 249",
+        "index": 5, "name": "DEMO DRIVER 5", "truck": "# D105",
         "rate": ["$1,025", "—", "$2,700", "—", "$4,000", "—", "—"],
         "mile": [410, "—", 913, "—", 1309, "—", "—"],
-        "load": ["5451683", "WAITED FOR CO-DRIVER", "1160707", "OOS", "1400461", "—", "ENROUTE"],
+        "load": ["0000023", "WAITED FOR CO-DRIVER", "0000024", "OOS", "0000025", "—", "ENROUTE"],
         "total": "$7,725", "miles": "2,632", "rpm": "$2.94", "comments": None,
     },
 ]
@@ -288,7 +288,7 @@ def build_screenshot_workbook(path: Path) -> None:
     sheet.cell(row=3, column=13, value="13,598")
     sheet.cell(row=3, column=14, value="$3.00")
     # totals-only rollup row
-    sheet.cell(row=4, column=2, value="Brett")
+    sheet.cell(row=4, column=2, value="Demo rollup")
     sheet.cell(row=4, column=12, value="$40,825")
     sheet.cell(row=4, column=13, value="13,598")
     sheet.cell(row=4, column=14, value="$3.00")

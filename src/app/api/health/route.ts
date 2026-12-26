@@ -1,19 +1,27 @@
-import { isDatabaseConfigured, getDb } from "@/db";
-import { sql } from "drizzle-orm";
+import { isDatabaseConfigured, poolForWorkspace } from "@/db";
+import { adminReady } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const db = getDb();
-  if (!db) {
-    // Demo mode: the app is healthy, it just has nowhere to persist.
+  if (!isDatabaseConfigured) {
     return Response.json({ ok: true, database: false, mode: "demo" });
   }
-
   try {
-    await db.execute(sql`select 1`);
-    return Response.json({ ok: true, database: true, mode: "connected" });
+    const {
+      rows: [db],
+    } = await poolForWorkspace().query(`
+      SELECT row_security_active('teams.import_batches'::regclass)
+        AND row_security_active('teams.column_aliases'::regclass)
+        AND row_security_active('teams.shares'::regclass) AS protected
+    `);
+    if (adminReady() && db.protected)
+      return Response.json({ ok: true, database: true, mode: "connected" });
   } catch {
-    return Response.json({ ok: false, database: isDatabaseConfigured, mode: "error" }, { status: 500 });
+    // Do not leak database diagnostics.
   }
+  return Response.json(
+    { ok: false, database: true, mode: "error" },
+    { status: 503 },
+  );
 }
